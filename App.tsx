@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import Hero from './components/Hero';
 import Community from './components/Community';
@@ -6,45 +6,41 @@ import Adoption from './components/Adoption';
 import Boarding from './components/Boarding';
 import Grooming from './components/Grooming';
 import About from './components/About';
-import Admin from './components/Admin';
+import Admin, { AdminSaveStatus } from './components/Admin';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import FixedBottomNav from './components/FixedBottomNav';
 import SEO from './components/SEO';
-import { ViewState, Cat, Testimonial, Service, GalleryItem } from './types';
+import { ViewState, Cat, Testimonial, GalleryItem, RoomType } from './types';
 import {
   CATS as INITIAL_CATS,
+  ROOM_TYPES as INITIAL_ROOMS,
   TESTIMONIALS as INITIAL_TESTIMONIALS,
-  SERVICES as INITIAL_SERVICES,
   ABOUT_GALLERY as INITIAL_ABOUT_GALLERY,
   FACILITY_GALLERY as INITIAL_FACILITY_GALLERY,
+  SERVICES as INITIAL_SERVICES,
 } from './constants';
 import { SEO_CONFIG, generateBoardingServiceSchema } from './seo';
 import { initGitHubStorage } from './utils/githubStorage';
 import { loadAllData, saveData, flushPendingSaves } from './utils/dataManager';
-import { loadAllSupabaseData, saveSupabaseData, isSupabaseConfigured } from './utils/supabaseDataManager';
+import {
+  loadAllSupabaseData,
+  saveSupabaseData,
+  isSupabaseConfigured,
+  SaveResult,
+} from './utils/supabaseDataManager';
+import { TableName } from './utils/supabase';
 import { LanguageProvider } from './utils/LanguageContext';
 
 const App: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   const [cats, setCats] = useState<Cat[]>(INITIAL_CATS);
+  const [rooms, setRooms] = useState<RoomType[]>(INITIAL_ROOMS);
   const [testimonials, setTestimonials] = useState<Testimonial[]>(INITIAL_TESTIMONIALS);
-  const [services, setServices] = useState<Service[]>(INITIAL_SERVICES);
   const [aboutGallery, setAboutGallery] = useState<GalleryItem[]>(INITIAL_ABOUT_GALLERY);
-  const [facilityGallery, setFacilityGallery] = useState<GalleryItem[]>(INITIAL_FACILITY_GALLERY);
   const [useSupabase, setUseSupabase] = useState(false);
-  const hasUserMutatedRef = useRef(false);
-
-  const markMutated = <T,>(
-    setter: React.Dispatch<React.SetStateAction<T>>
-  ): React.Dispatch<React.SetStateAction<T>> => {
-    return (value) => {
-      hasUserMutatedRef.current = true;
-      setter(value);
-    };
-  };
+  const [saveStatus, setSaveStatus] = useState<AdminSaveStatus>({ state: 'idle' });
 
   const getCurrentView = (): ViewState => {
     const path = location.pathname;
@@ -90,17 +86,15 @@ const App: React.FC = () => {
       if (supabaseReady) {
         const data = await loadAllSupabaseData({
           cats: INITIAL_CATS,
+          rooms: INITIAL_ROOMS,
           testimonials: INITIAL_TESTIMONIALS,
-          services: INITIAL_SERVICES,
           about_gallery: INITIAL_ABOUT_GALLERY,
-          facility_gallery: INITIAL_FACILITY_GALLERY,
         });
 
         setCats(data.cats);
+        setRooms(data.rooms);
         setTestimonials(data.testimonials);
-        setServices(data.services);
-        setAboutGallery(INITIAL_ABOUT_GALLERY);
-        setFacilityGallery(data.facility_gallery);
+        setAboutGallery(data.about_gallery);
       } else {
         if (GITHUB_CONFIG.token) {
           initGitHubStorage(GITHUB_CONFIG);
@@ -116,52 +110,24 @@ const App: React.FC = () => {
 
         setCats(data.cats);
         setTestimonials(data.testimonials);
-        setServices(data.services);
-        setAboutGallery(INITIAL_ABOUT_GALLERY);
-        setFacilityGallery(data.facilityGallery);
-      }
+        setAboutGallery(data.aboutGallery);
 
-      setIsDataLoaded(true);
+        const localRooms = localStorage.getItem('rooms');
+        if (localRooms) {
+          try {
+            const parsed = JSON.parse(localRooms);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setRooms(parsed);
+            }
+          } catch {
+            // keep fallback rooms
+          }
+        }
+      }
     };
 
     initializeData();
   }, []);
-
-  // Auto-save effects ONLY after explicit Admin mutations
-  useEffect(() => {
-    if (isDataLoaded && hasUserMutatedRef.current) {
-      if (useSupabase) saveSupabaseData('cats', cats);
-      else saveData('cats', cats);
-    }
-  }, [cats, isDataLoaded, useSupabase]);
-
-  useEffect(() => {
-    if (isDataLoaded && hasUserMutatedRef.current) {
-      if (useSupabase) saveSupabaseData('testimonials', testimonials);
-      else saveData('testimonials', testimonials);
-    }
-  }, [testimonials, isDataLoaded, useSupabase]);
-
-  useEffect(() => {
-    if (isDataLoaded && hasUserMutatedRef.current) {
-      if (useSupabase) saveSupabaseData('services', services);
-      else saveData('services', services);
-    }
-  }, [services, isDataLoaded, useSupabase]);
-
-  useEffect(() => {
-    if (isDataLoaded && hasUserMutatedRef.current) {
-      if (useSupabase) saveSupabaseData('about_gallery', aboutGallery);
-      else saveData('aboutGallery', aboutGallery);
-    }
-  }, [aboutGallery, isDataLoaded, useSupabase]);
-
-  useEffect(() => {
-    if (isDataLoaded && hasUserMutatedRef.current) {
-      if (useSupabase) saveSupabaseData('facility_gallery', facilityGallery);
-      else saveData('facilityGallery', facilityGallery);
-    }
-  }, [facilityGallery, isDataLoaded, useSupabase]);
 
   useEffect(() => {
     const handleBeforeUnload = () => flushPendingSaves();
@@ -169,137 +135,197 @@ const App: React.FC = () => {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, []);
 
+  const persistSlice = async <T,>(
+    tableName: TableName,
+    nextData: T,
+    fallbackSave: () => Promise<void>,
+    label: string
+  ) => {
+    setSaveStatus({ state: 'saving', message: `Saving ${label}...` });
+
+    if (useSupabase) {
+      const result: SaveResult = await saveSupabaseData(tableName, nextData as any);
+      if (result.ok) {
+        setSaveStatus({ state: 'saved', message: `${label} saved to Supabase` });
+      } else {
+        setSaveStatus({
+          state: 'error',
+          message: `Failed to save ${label} to Supabase: ${result.error || 'Unknown error'}`,
+        });
+      }
+      return;
+    }
+
+    try {
+      await fallbackSave();
+      setSaveStatus({ state: 'saved', message: `${label} saved locally` });
+    } catch (error: any) {
+      setSaveStatus({
+        state: 'error',
+        message: error?.message || `Failed to save ${label}`,
+      });
+    }
+  };
+
+  const handleUpdateCats = async (nextCats: Cat[]) => {
+    setCats(nextCats);
+    await persistSlice('cats', nextCats, async () => {
+      await saveData('cats', nextCats);
+    }, 'Adoption cats');
+  };
+
+  const handleUpdateRooms = async (nextRooms: RoomType[]) => {
+    setRooms(nextRooms);
+    await persistSlice('rooms', nextRooms, async () => {
+      localStorage.setItem('rooms', JSON.stringify(nextRooms));
+    }, 'Boarding rooms');
+  };
+
+  const handleUpdateTestimonials = async (nextTestimonials: Testimonial[]) => {
+    setTestimonials(nextTestimonials);
+    await persistSlice('testimonials', nextTestimonials, async () => {
+      await saveData('testimonials', nextTestimonials);
+    }, 'Testimonials');
+  };
+
+  const handleUpdateAboutGallery = async (nextGallery: GalleryItem[]) => {
+    setAboutGallery(nextGallery);
+    await persistSlice('about_gallery', nextGallery, async () => {
+      await saveData('aboutGallery', nextGallery);
+    }, 'About Us gallery');
+  };
+
   return (
     <LanguageProvider>
       <div className="min-h-screen bg-cat-pale-blue text-cat-black font-sans selection:bg-cat-blue selection:text-cat-black">
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <>
-              <SEO
-                title={SEO_CONFIG.pages.home.title}
-                description={SEO_CONFIG.pages.home.description}
-                path="/"
-              />
-              <Hero
-                onNavigate={navigateTo}
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <SEO
+                  title={SEO_CONFIG.pages.home.title}
+                  description={SEO_CONFIG.pages.home.description}
+                  path="/"
+                />
+                <Hero
+                  onNavigate={navigateTo}
+                  cats={cats}
+                  testimonials={testimonials}
+                  aboutGallery={aboutGallery}
+                  rooms={rooms}
+                />
+              </>
+            }
+          />
+
+          <Route
+            path="/boarding"
+            element={
+              <>
+                <SEO
+                  title={SEO_CONFIG.pages.boarding.title}
+                  description={SEO_CONFIG.pages.boarding.description}
+                  path="/boarding"
+                  structuredData={generateBoardingServiceSchema(rooms)}
+                />
+                <Boarding onBack={() => navigateTo('home')} onNavigate={navigateTo} rooms={rooms} />
+              </>
+            }
+          />
+
+          <Route
+            path="/grooming"
+            element={
+              <>
+                <SEO
+                  title={SEO_CONFIG.pages.grooming.title}
+                  description={SEO_CONFIG.pages.grooming.description}
+                  path="/grooming"
+                />
+                <Grooming onBack={() => navigateTo('home')} onNavigate={navigateTo} />
+              </>
+            }
+          />
+
+          <Route
+            path="/adoption"
+            element={
+              <>
+                <SEO
+                  title={SEO_CONFIG.pages.adoption.title}
+                  description={SEO_CONFIG.pages.adoption.description}
+                  path="/adoption"
+                />
+                <Adoption onBack={() => navigateTo('home')} onNavigate={navigateTo} cats={cats} />
+              </>
+            }
+          />
+
+          <Route
+            path="/about"
+            element={
+              <>
+                <SEO
+                  title={SEO_CONFIG.pages.about.title}
+                  description={SEO_CONFIG.pages.about.description}
+                  path="/about"
+                />
+                <About onBack={() => navigateTo('home')} onNavigate={navigateTo} gallery={aboutGallery} />
+              </>
+            }
+          />
+
+          <Route
+            path="/community"
+            element={
+              <>
+                <SEO
+                  title={SEO_CONFIG.pages.community.title}
+                  description={SEO_CONFIG.pages.community.description}
+                  path="/community"
+                />
+                <Community onBack={() => navigateTo('home')} onNavigate={navigateTo} />
+              </>
+            }
+          />
+
+          <Route
+            path="/privacy"
+            element={
+              <>
+                <SEO
+                  title="Privacy Policy | Cats & Cozy"
+                  description="We value your privacy. Learn how Cats & Cozy collects and protects your data."
+                  path="/privacy"
+                />
+                <PrivacyPolicy onBack={() => navigateTo('home')} onNavigate={navigateTo} />
+              </>
+            }
+          />
+
+          <Route
+            path="/admin"
+            element={
+              <Admin
+                onBack={() => navigateTo('home')}
                 cats={cats}
+                onUpdateCats={handleUpdateCats}
+                rooms={rooms}
+                onUpdateRooms={handleUpdateRooms}
                 testimonials={testimonials}
+                onUpdateTestimonials={handleUpdateTestimonials}
                 aboutGallery={aboutGallery}
-                facilityGallery={facilityGallery}
+                onUpdateAboutGallery={handleUpdateAboutGallery}
+                saveStatus={saveStatus}
+                onClearSaveStatus={() => setSaveStatus({ state: 'idle' })}
               />
-            </>
-          }
-        />
+            }
+          />
+        </Routes>
 
-        <Route
-          path="/boarding"
-          element={
-            <>
-              <SEO
-                title={SEO_CONFIG.pages.boarding.title}
-                description={SEO_CONFIG.pages.boarding.description}
-                path="/boarding"
-                structuredData={generateBoardingServiceSchema()}
-              />
-              <Boarding onBack={() => navigateTo('home')} onNavigate={navigateTo} services={services} />
-            </>
-          }
-        />
-
-        <Route
-          path="/grooming"
-          element={
-            <>
-              <SEO
-                title={SEO_CONFIG.pages.grooming.title}
-                description={SEO_CONFIG.pages.grooming.description}
-                path="/grooming"
-              />
-              <Grooming onBack={() => navigateTo('home')} onNavigate={navigateTo} />
-            </>
-          }
-        />
-
-        <Route
-          path="/adoption"
-          element={
-            <>
-              <SEO
-                title={SEO_CONFIG.pages.adoption.title}
-                description={SEO_CONFIG.pages.adoption.description}
-                path="/adoption"
-              />
-              <Adoption onBack={() => navigateTo('home')} onNavigate={navigateTo} cats={cats} />
-            </>
-          }
-        />
-
-        <Route
-          path="/about"
-          element={
-            <>
-              <SEO
-                title={SEO_CONFIG.pages.about.title}
-                description={SEO_CONFIG.pages.about.description}
-                path="/about"
-              />
-              <About onBack={() => navigateTo('home')} onNavigate={navigateTo} gallery={aboutGallery} />
-            </>
-          }
-        />
-
-        <Route
-          path="/community"
-          element={
-            <>
-              <SEO
-                title={SEO_CONFIG.pages.community.title}
-                description={SEO_CONFIG.pages.community.description}
-                path="/community"
-              />
-              <Community onBack={() => navigateTo('home')} onNavigate={navigateTo} />
-            </>
-          }
-        />
-
-        <Route
-          path="/privacy"
-          element={
-            <>
-              <SEO
-                title="Privacy Policy | Cats & Cozy"
-                description="We value your privacy. Learn how Cats & Cozy collects and protects your data."
-                path="/privacy"
-              />
-              <PrivacyPolicy onBack={() => navigateTo('home')} onNavigate={navigateTo} />
-            </>
-          }
-        />
-
-        <Route
-          path="/admin"
-          element={
-            <Admin
-              onBack={() => navigateTo('home')}
-              cats={cats}
-              setCats={markMutated(setCats)}
-              testimonials={testimonials}
-              setTestimonials={markMutated(setTestimonials)}
-              services={services}
-              setServices={markMutated(setServices)}
-              aboutGallery={aboutGallery}
-              setAboutGallery={markMutated(setAboutGallery)}
-              facilityGallery={facilityGallery}
-              setFacilityGallery={markMutated(setFacilityGallery)}
-            />
-          }
-        />
-      </Routes>
-
-      <FixedBottomNav currentView={getCurrentView()} onNavigate={navigateTo} />
-    </div>
+        <FixedBottomNav currentView={getCurrentView()} onNavigate={navigateTo} />
+      </div>
     </LanguageProvider>
   );
 };

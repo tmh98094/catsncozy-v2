@@ -74,7 +74,7 @@ export const generateLocalBusinessSchema = () => ({
   "priceRange": "RM60 - RM150"
 });
 
-export const generateBoardingServiceSchema = () => ({
+export const generateBoardingServiceSchema = (rooms: RoomType[] = ROOM_TYPES) => ({
   "@context": "https://schema.org",
   "@type": "Service",
   "serviceType": "Cat Boarding",
@@ -86,7 +86,7 @@ export const generateBoardingServiceSchema = () => ({
     "@type": "City",
     "name": "Penang"
   },
-  "offers": ROOM_TYPES.map((room: RoomType) => ({
+  "offers": rooms.map((room: RoomType) => ({
     "@type": "Offer",
     "name": room.name,
     "description": room.description,

@@ -1,20 +1,20 @@
 import React from 'react';
 import { Clock, Info } from 'lucide-react';
-import { Service, ViewState } from '../types';
+import { RoomType, ViewState } from '../types';
 import Navbar from './Navbar';
 import Footer from './Footer';
 import RoomShowcase from './RoomShowcase';
-import { CHECK_IN_WINDOW, CHECK_OUT_WINDOW, ROOM_TYPES } from '../constants';
+import { CHECK_IN_WINDOW, CHECK_OUT_WINDOW } from '../constants';
 import { useLanguage } from '../utils/LanguageContext';
 import { withBase } from '../utils/assetUrl';
 
 interface BoardingProps {
   onBack: () => void;
   onNavigate: (view: ViewState) => void;
-  services: Service[];
+  rooms: RoomType[];
 }
 
-const Boarding: React.FC<BoardingProps> = ({ onNavigate }) => {
+const Boarding: React.FC<BoardingProps> = ({ onNavigate, rooms }) => {
   const { t } = useLanguage();
 
   return (
@@ -61,7 +61,7 @@ const Boarding: React.FC<BoardingProps> = ({ onNavigate }) => {
           <RoomShowcase
             title={t.rooms.boardingTitle}
             subtitle={t.rooms.boardingSubtitle}
-            items={ROOM_TYPES}
+            items={rooms}
           />
         </div>
 

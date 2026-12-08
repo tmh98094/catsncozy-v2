@@ -23,11 +23,10 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import RoomShowcase from './RoomShowcase';
 import { calculateAge } from '../utils/ageCalculator';
-import { Cat, GalleryItem, Testimonial, ViewState } from '../types';
+import { Cat, GalleryItem, RoomType, Testimonial, ViewState } from '../types';
 import {
   CHECK_IN_WINDOW,
   CHECK_OUT_WINDOW,
-  ROOM_TYPES,
   WHATSAPP_NUMBER,
 } from '../constants';
 import { useLanguage } from '../utils/LanguageContext';
@@ -38,7 +37,7 @@ interface HeroProps {
   cats: Cat[];
   testimonials: Testimonial[];
   aboutGallery: GalleryItem[];
-  facilityGallery: GalleryItem[];
+  rooms: RoomType[];
 }
 
 const PENANG_ADDRESS = '2C-3 Tingkat Kenari, Desaria, 11900 Bayan Lepas, Penang';
@@ -49,7 +48,7 @@ const WAZE_URL =
 const GOOGLE_MAPS_EMBED =
   'https://maps.google.com/maps?q=2C-3+Tingkat+Kenari,+Desaria,+11900+Bayan+Lepas,+Penang&t=&z=16&ie=UTF8&iwloc=&output=embed';
 
-const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery }) => {
+const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) => {
   const { t } = useLanguage();
   const [activeAboutImage, setActiveAboutImage] = useState(0);
   const [activeProcess, setActiveProcess] = useState<'boarding' | 'grooming' | 'adoption'>('boarding');
@@ -369,7 +368,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery }) => {
         <RoomShowcase
           title={t.rooms.homeTitle}
           subtitle={t.rooms.homeSubtitle}
-          items={ROOM_TYPES}
+          items={rooms}
         />
       </section>
 

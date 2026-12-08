@@ -28,7 +28,7 @@ interface RoomShowcaseProps {
 }
 
 const RoomShowcase: React.FC<RoomShowcaseProps> = ({ title, subtitle, items }) => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   // Interactive Stay Estimator
   const [checkInDate, setCheckInDate] = useState('');
@@ -357,11 +357,12 @@ const RoomShowcase: React.FC<RoomShowcaseProps> = ({ title, subtitle, items }) =
           {items.map((room) => {
             const activeImgIdx = cardImageIndex[room.id] ?? 0;
             const { fits, extraCats, nightlyRate, total } = computeEstimate(room);
-            const hasMultiple = room.images.length > 1;
+            const roomImages = room.images || [];
+            const hasMultiple = roomImages.length > 1;
             const localizedRoom = t.rooms.roomItems[room.id];
-            const roomBadge = localizedRoom?.badge || room.badge;
-            const roomDesc = localizedRoom?.description || room.description;
-            const roomHighlights = localizedRoom?.highlights || room.highlights;
+            const roomBadge = lang === 'en' ? room.badge || localizedRoom?.badge : localizedRoom?.badge || room.badge;
+            const roomDesc = lang === 'en' ? room.description || localizedRoom?.description : localizedRoom?.description || room.description;
+            const roomHighlights = lang === 'en' ? room.highlights || localizedRoom?.highlights : localizedRoom?.highlights || room.highlights;
 
             return (
               <article
@@ -371,12 +372,21 @@ const RoomShowcase: React.FC<RoomShowcaseProps> = ({ title, subtitle, items }) =
                 }`}
               >
                 <div className="relative h-56 md:h-60 bg-cat-pale-blue border-b-4 border-cat-black overflow-hidden group">
-                  <img
-                    src={withBase(room.images[activeImgIdx] || room.images[0])}
-                    alt={`${room.name} interior`}
-                    onClick={() => handleOpenGallery(room, activeImgIdx)}
-                    className="w-full h-full object-cover cursor-pointer transition-transform duration-500 group-hover:scale-105"
-                  />
+                  {roomImages.length > 0 ? (
+                    <img
+                      src={withBase(roomImages[activeImgIdx] || roomImages[0])}
+                      alt={`${room.name} interior`}
+                      onClick={() => handleOpenGallery(room, activeImgIdx)}
+                      className="w-full h-full object-cover cursor-pointer transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div
+                      onClick={() => handleOpenGallery(room, 0)}
+                      className="w-full h-full flex items-center justify-center text-sm font-bold text-gray-500 cursor-pointer"
+                    >
+                      No photo available
+                    </div>
+                  )}
 
                   <div className="absolute top-3 left-3 flex flex-wrap gap-2">
                     {roomBadge && (
@@ -589,11 +599,15 @@ const RoomShowcase: React.FC<RoomShowcaseProps> = ({ title, subtitle, items }) =
             {!isBookingMode ? (
               <div className="space-y-5">
                 <div className="relative w-full bg-black/5 rounded-2xl overflow-hidden flex items-center justify-center min-h-[260px] max-h-[55vh]">
-                  <img
-                    src={withBase(selectedRoom.images[selectedRoomImageIndex])}
-                    alt={`${selectedRoom.name} view`}
-                    className="w-full h-full object-contain max-h-[55vh]"
-                  />
+                  {selectedRoom.images?.[selectedRoomImageIndex] || selectedRoom.images?.[0] ? (
+                    <img
+                      src={withBase(selectedRoom.images[selectedRoomImageIndex] || selectedRoom.images[0])}
+                      alt={`${selectedRoom.name} view`}
+                      className="w-full h-full object-contain max-h-[55vh]"
+                    />
+                  ) : (
+                    <span className="text-sm font-bold text-gray-500">No photo available</span>
+                  )}
                   {selectedRoom.images.length > 1 && (
                     <>
                       <button
@@ -645,7 +659,9 @@ const RoomShowcase: React.FC<RoomShowcaseProps> = ({ title, subtitle, items }) =
 
                 <div className="bg-cat-pale-blue/50 p-5 rounded-2xl border-2 border-cat-black/15 space-y-4">
                   <p className="text-gray-700 leading-relaxed text-sm">
-                    {t.rooms.roomItems[selectedRoom.id]?.description || selectedRoom.description}
+                    {lang === 'en'
+                      ? selectedRoom.description || t.rooms.roomItems[selectedRoom.id]?.description
+                      : t.rooms.roomItems[selectedRoom.id]?.description || selectedRoom.description}
                   </p>
                   <div className="flex flex-wrap items-end justify-between gap-4">
                     <div>

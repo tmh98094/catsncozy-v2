@@ -31,7 +31,7 @@ export type ViewState =
   | 'admin'
   | 'privacy';
 
-export type Tab = 'cats' | 'testimonials' | 'services' | 'galleries';
+export type Tab = 'cats' | 'rooms' | 'testimonials' | 'galleries';
 
 export interface AdoptionFormData {
   name: string;
