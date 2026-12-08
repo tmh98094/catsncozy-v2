@@ -1,0 +1,99 @@
+[
+  {
+    "id": 1,
+    "name": "Mochi",
+    "dateOfBirth": "2022-12-08",
+    "breed": "Scottish Fold",
+    "gender": "Female",
+    "image": "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&q=80&w=800",
+    "personality": [
+      "Playful",
+      "Cuddly"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Luna",
+    "dateOfBirth": "2024-06-08",
+    "breed": "Domestic Short Hair",
+    "gender": "Female",
+    "image": "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=800",
+    "personality": [
+      "Curious",
+      "Energetic"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Garfield",
+    "dateOfBirth": "2019-12-08",
+    "breed": "Persian",
+    "gender": "Male",
+    "image": "https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&q=80&w=800",
+    "personality": [
+      "Lazy",
+      "Foodie",
+      "Chill"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Shadow",
+    "dateOfBirth": "2023-12-08",
+    "breed": "Bombay",
+    "gender": "Male",
+    "image": "https://images.unsplash.com/photo-1513245543132-31f507417b26?auto=format&fit=crop&q=80&w=800",
+    "personality": [
+      "Mysterious",
+      "Quiet"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Sunny",
+    "dateOfBirth": "2021-12-08",
+    "breed": "Maine Coon",
+    "gender": "Male",
+    "image": "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&q=80&w=800",
+    "personality": [
+      "Gentle Giant",
+      "Friendly"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Bella",
+    "dateOfBirth": "2020-12-08",
+    "breed": "Siamese",
+    "gender": "Female",
+    "image": "https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&q=80&w=800",
+    "personality": [
+      "Vocal",
+      "Intelligent"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Cleo",
+    "dateOfBirth": "2017-12-08",
+    "breed": "Sphynx",
+    "gender": "Female",
+    "image": "https://images.unsplash.com/photo-1516280030429-27679b3dc9cf?auto=format&fit=crop&q=80&w=800",
+    "personality": [
+      "Affectionate",
+      "Warm"
+    ]
+  },
+  {
+    "name": "Test",
+    "age": "5 Years",
+    "breed": "LSH",
+    "gender": "Male",
+    "image": "https://i.ibb.co/zTHzdBL9/Card3.png",
+    "personality": [
+      "sweet",
+      "calm"
+    ],
+    "id": 1765152691717
+  }
+]
