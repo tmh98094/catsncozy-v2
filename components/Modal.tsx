@@ -13,7 +13,10 @@ interface ModalProps {
 export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
+  // Run pop-in animation strictly when isOpen changes, never on parent re-renders
   useEffect(() => {
     if (!isOpen) return;
 
@@ -36,13 +39,17 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
         '-=0.1'
       );
     }
+  }, [isOpen]);
 
+  // Escape key handler using stable ref
+  useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') onCloseRef.current();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -56,7 +63,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
       <div
         ref={overlayRef}
         className="fixed inset-0 z-backdrop bg-black/60 backdrop-blur-sm"
-        onClick={onClose}
+        onClick={() => onCloseRef.current()}
       />
       <div
         ref={contentRef}
@@ -66,7 +73,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
           <h3 className="text-xl md:text-2xl font-black uppercase text-cat-black">{title}</h3>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => onCloseRef.current()}
             aria-label="Close modal"
             className="p-1.5 rounded-full hover:bg-black/10 transition-colors"
           >
