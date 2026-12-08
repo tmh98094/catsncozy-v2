@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import Loader from './components/Loader';
 import Hero from './components/Hero';
 import Community from './components/Community';
 import Adoption from './components/Adoption';
@@ -31,10 +32,18 @@ import {
 import { TableName } from './utils/supabase';
 import { LanguageProvider } from './utils/LanguageContext';
 
+const LOADER_IMAGE_URLS = [
+  '/images/cozybackgroundhero.png',
+  '/images/mobilehero.png',
+  '/images/logoblack.png',
+];
+
 const App: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [isLoading, setIsLoading] = useState(() => !location.pathname.endsWith('/admin'));
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [cats, setCats] = useState<Cat[]>(INITIAL_CATS);
   const [rooms, setRooms] = useState<RoomType[]>(INITIAL_ROOMS);
   const [testimonials, setTestimonials] = useState<Testimonial[]>(INITIAL_TESTIMONIALS);
@@ -124,9 +133,15 @@ const App: React.FC = () => {
           }
         }
       }
+
+      setIsDataLoaded(true);
     };
 
     initializeData();
+  }, []);
+
+  const handleLoadingComplete = useCallback(() => {
+    setIsLoading(false);
   }, []);
 
   useEffect(() => {
@@ -194,6 +209,18 @@ const App: React.FC = () => {
       await saveData('aboutGallery', nextGallery);
     }, 'About Us gallery');
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-cat-pale-blue text-cat-black font-sans">
+        <Loader
+          onComplete={handleLoadingComplete}
+          imageUrls={LOADER_IMAGE_URLS}
+          dataLoaded={isDataLoaded}
+        />
+      </div>
+    );
+  }
 
   return (
     <LanguageProvider>

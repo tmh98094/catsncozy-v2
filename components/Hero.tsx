@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   Activity,
   ArrowRight,
@@ -50,6 +54,7 @@ const GOOGLE_MAPS_EMBED =
 
 const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) => {
   const { t } = useLanguage();
+  const containerRef = useRef<HTMLDivElement>(null);
   const [activeAboutImage, setActiveAboutImage] = useState(0);
   const [activeProcess, setActiveProcess] = useState<'boarding' | 'grooming' | 'adoption'>('boarding');
   const [openFaqId, setOpenFaqId] = useState<number | null>(1);
@@ -57,6 +62,204 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
 
   const [isContactOpen, setIsContactOpen] = useState(false);
   const [isContactSubmitted, setIsContactSubmitted] = useState(false);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      // Hero Entry Animations
+      gsap.from('.hero-logo', {
+        opacity: 0,
+        y: 28,
+        scale: 0.96,
+        duration: 0.7,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.hero-subtitle', {
+        opacity: 0,
+        y: 20,
+        duration: 0.55,
+        delay: 0.15,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.hero-btn', {
+        opacity: 0,
+        y: 26,
+        scale: 0.95,
+        duration: 0.5,
+        stagger: 0.1,
+        delay: 0.25,
+        ease: 'back.out(1.6)',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.hero-sticker-bar', {
+        opacity: 0,
+        y: 24,
+        duration: 0.55,
+        delay: 0.4,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.hero-paw', {
+        opacity: 0,
+        scale: 0.6,
+        duration: 0.5,
+        stagger: 0.08,
+        delay: 0.35,
+        ease: 'back.out(1.7)',
+        clearProps: 'transform,opacity',
+      });
+
+      // Scroll-Triggered Section Reveals (once: true + clearProps keeps hover/rotate intact)
+      gsap.from('.about-badge', {
+        scrollTrigger: { trigger: '#about', start: 'top 86%', once: true },
+        x: -24,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.about-heading', {
+        scrollTrigger: { trigger: '#about', start: 'top 84%', once: true },
+        y: 32,
+        opacity: 0,
+        duration: 0.7,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.about-quote', {
+        scrollTrigger: { trigger: '.about-quote', start: 'top 88%', once: true },
+        y: 36,
+        opacity: 0,
+        rotation: -2,
+        duration: 0.7,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.about-gallery-card', {
+        scrollTrigger: { trigger: '#about', start: 'top 80%', once: true },
+        y: 36,
+        opacity: 0,
+        scale: 0.95,
+        duration: 0.75,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.from('.features-title', {
+        scrollTrigger: { trigger: '#features', start: 'top 86%', once: true },
+        y: 28,
+        opacity: 0,
+        duration: 0.55,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.feature-card', {
+        scrollTrigger: { trigger: '#features', start: 'top 82%', once: true },
+        y: 36,
+        opacity: 0,
+        scale: 0.96,
+        duration: 0.5,
+        stagger: 0.08,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.from('.room-showcase', {
+        scrollTrigger: { trigger: '.room-showcase', start: 'top 86%', once: true },
+        y: 40,
+        opacity: 0,
+        duration: 0.7,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.from('.how-title', {
+        scrollTrigger: { trigger: '#how-it-works', start: 'top 86%', once: true },
+        y: 28,
+        opacity: 0,
+        duration: 0.55,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.process-card', {
+        scrollTrigger: { trigger: '#how-it-works', start: 'top 82%', once: true },
+        y: 36,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.from('.adoption-hero-box', {
+        scrollTrigger: { trigger: '#adoption-preview', start: 'top 86%', once: true },
+        y: 36,
+        opacity: 0,
+        duration: 0.65,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.adoption-preview-card', {
+        scrollTrigger: { trigger: '#adoption-preview', start: 'top 80%', once: true },
+        y: 32,
+        opacity: 0,
+        scale: 0.96,
+        duration: 0.5,
+        stagger: 0.08,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.from('.faq-item', {
+        scrollTrigger: { trigger: '#faq', start: 'top 85%', once: true },
+        y: 24,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+
+      gsap.from('.location-card', {
+        scrollTrigger: { trigger: '#location', start: 'top 86%', once: true },
+        y: 36,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.12,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, containerRef);
+
+    // Desktop Hero Background Parallax
+    const handleParallax = () => {
+      if (window.innerWidth < 768) return;
+      const scrollY = window.scrollY;
+      const heroSection = document.getElementById('hero-top');
+      if (heroSection && scrollY <= heroSection.offsetHeight) {
+        gsap.to('.hero-bg', {
+          y: scrollY * 0.28,
+          ease: 'none',
+          duration: 0,
+          overwrite: 'auto',
+        });
+      }
+    };
+
+    window.addEventListener('scroll', handleParallax, { passive: true });
+    const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 250);
+
+    return () => {
+      ctx.revert();
+      window.removeEventListener('scroll', handleParallax);
+      window.clearTimeout(refreshTimer);
+    };
+  }, []);
 
   const nextSlide = () => setActiveAboutImage((prev) => (prev + 1) % aboutGallery.length);
   const prevSlide = () =>
@@ -85,7 +288,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
   const featuredCats = cats.slice(0, 4);
 
   return (
-    <div className="w-full bg-cat-pale-blue relative">
+    <div ref={containerRef} className="w-full bg-cat-pale-blue relative">
       {/* Unified Homepage Navbar */}
       <Navbar
         currentView="home"
@@ -102,7 +305,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
         id="hero-top"
         className="relative min-h-[100dvh] w-full overflow-hidden bg-cat-pale-blue flex flex-col justify-center"
       >
-        <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 z-0 hero-bg">
           <picture className="absolute inset-0 w-full h-full">
             <source media="(max-width: 768px)" srcSet={withBase('/images/mobilehero.png')} />
             <img
@@ -117,14 +320,14 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
         {/* Hero Content Container */}
         <div className="relative z-20 w-full md:w-1/2 flex flex-col items-center justify-center px-4 md:px-8 lg:px-12 pt-24 pb-24 md:py-0">
           <h1
-            className="text-[11vw] sm:text-5xl md:text-5xl lg:text-6xl xl:text-7xl font-montserrat font-bold text-white tracking-[0.08em] sm:tracking-[0.1em] lowercase leading-tight whitespace-nowrap text-center"
+            className="hero-logo text-[11vw] sm:text-5xl md:text-5xl lg:text-6xl xl:text-7xl font-montserrat font-bold text-white tracking-[0.08em] sm:tracking-[0.1em] lowercase leading-tight whitespace-nowrap text-center"
             style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.45), -1px -1px 3px rgba(0,0,0,0.25)' }}
           >
             cats &amp; cozy
           </h1>
 
           <p
-            className="text-sm md:text-lg lg:text-xl font-montserrat font-medium text-white/95 mt-4 md:mt-5 normal-case tracking-normal leading-relaxed text-center max-w-sm md:max-w-md"
+            className="hero-subtitle text-sm md:text-lg lg:text-xl font-montserrat font-medium text-white/95 mt-4 md:mt-5 normal-case tracking-normal leading-relaxed text-center max-w-sm md:max-w-md"
             style={{ textShadow: '1px 1px 3px rgba(0,0,0,0.45)' }}
           >
             {t.hero.subtitle}
@@ -135,7 +338,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
             <button
               type="button"
               onClick={() => onNavigate('board')}
-              className="bg-cat-orange py-3.5 px-7 rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 shadow-lg border-2 border-cat-black flex items-center justify-center gap-2"
+              className="hero-btn bg-cat-orange py-3.5 px-7 rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 shadow-lg border-2 border-cat-black flex items-center justify-center gap-2"
             >
               <PawPrint className="w-5 h-5 text-white" />
               <span className="text-base font-bold text-white uppercase tracking-wider">
@@ -146,7 +349,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
             <button
               type="button"
               onClick={() => onNavigate('grooming')}
-              className="bg-cat-yellow py-3.5 px-7 rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 shadow-lg border-2 border-cat-black flex items-center justify-center gap-2"
+              className="hero-btn bg-cat-yellow py-3.5 px-7 rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 shadow-lg border-2 border-cat-black flex items-center justify-center gap-2"
             >
               <Sparkles className="w-5 h-5 text-cat-black" />
               <span className="text-base font-bold text-cat-black uppercase tracking-wider">
@@ -157,7 +360,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
             <button
               type="button"
               onClick={() => onNavigate('adopt')}
-              className="bg-white py-3.5 px-7 rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 shadow-lg border-2 border-cat-black flex items-center justify-center gap-2"
+              className="hero-btn bg-white py-3.5 px-7 rounded-full transition-all duration-300 hover:shadow-xl hover:scale-105 active:scale-95 shadow-lg border-2 border-cat-black flex items-center justify-center gap-2"
             >
               <Heart className="w-5 h-5 text-cat-red fill-current" />
               <span className="text-base font-bold text-cat-black uppercase tracking-wider">
@@ -169,15 +372,15 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
 
         {/* Decorative Paw Trail (Desktop) */}
         <div className="hidden md:flex absolute top-0 bottom-0 left-1/2 -translate-x-1/2 flex-col items-center justify-center gap-8 opacity-15 z-10 pointer-events-none">
-          <PawPrint className="w-8 h-8 text-gray-700 rotate-[-25deg]" />
-          <PawPrint className="w-10 h-10 text-gray-700 rotate-[15deg] ml-6" />
-          <PawPrint className="w-7 h-7 text-gray-700 rotate-[-10deg] -ml-4" />
-          <PawPrint className="w-9 h-9 text-gray-700 rotate-[30deg] ml-8" />
-          <PawPrint className="w-8 h-8 text-gray-700 rotate-[-20deg]" />
+          <PawPrint className="hero-paw w-8 h-8 text-gray-700 rotate-[-25deg]" />
+          <PawPrint className="hero-paw w-10 h-10 text-gray-700 rotate-[15deg] ml-6" />
+          <PawPrint className="hero-paw w-7 h-7 text-gray-700 rotate-[-10deg] -ml-4" />
+          <PawPrint className="hero-paw w-9 h-9 text-gray-700 rotate-[30deg] ml-8" />
+          <PawPrint className="hero-paw w-8 h-8 text-gray-700 rotate-[-20deg]" />
         </div>
 
         {/* Quick Info Sticker Bar */}
-        <div className="absolute bottom-4 inset-x-4 z-20 flex justify-center">
+        <div className="hero-sticker-bar absolute bottom-4 inset-x-4 z-20 flex justify-center">
           <div className="bg-white/95 backdrop-blur-md border-4 border-cat-black rounded-2xl md:rounded-full px-4 md:px-6 py-2.5 shadow-[4px_4px_0px_0px_#1a1a1a] flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs font-bold text-cat-black">
             <span className="flex items-center gap-1.5">
               <MapPin size={14} className="text-cat-red" />
@@ -202,16 +405,16 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 bg-cat-black text-white px-4 py-1.5 rounded-full font-black uppercase text-xs tracking-wider shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
+              <div className="about-badge inline-flex items-center gap-2 bg-cat-black text-white px-4 py-1.5 rounded-full font-black uppercase text-xs tracking-wider shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
                 <span className="text-cat-blue">★</span> {t.aboutSection.est}
               </div>
-              <div className="inline-flex items-center gap-2 bg-white border-2 border-cat-black px-4 py-1.5 rounded-full font-bold text-xs tracking-wider shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">
+              <div className="about-badge inline-flex items-center gap-2 bg-white border-2 border-cat-black px-4 py-1.5 rounded-full font-bold text-xs tracking-wider shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">
                 <MapPin size={14} className="text-cat-red" />
                 <span>{t.aboutSection.location}</span>
               </div>
             </div>
 
-            <h2 className="text-4xl md:text-6xl font-black text-cat-black leading-[0.95] tracking-tight">
+            <h2 className="about-heading text-4xl md:text-6xl font-black text-cat-black leading-[0.95] tracking-tight">
               {t.aboutSection.headingTop} <br />
               <span className="text-cat-tangerine relative inline-block">
                 {t.aboutSection.headingAccent}
@@ -222,7 +425,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
             </h2>
 
             {/* Mobile Gallery */}
-            <div className="lg:hidden w-full my-6 relative">
+            <div className="about-gallery-card lg:hidden w-full my-6 relative">
               <div className="relative aspect-[4/5] w-full max-w-sm mx-auto rounded-3xl border-4 border-cat-black overflow-hidden bg-white shadow-[8px_8px_0px_0px_#1a1a1a]">
                 {aboutGallery.map((item, idx) => (
                   <img
@@ -272,7 +475,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
               </button>
             </div>
 
-            <div className="relative pt-4">
+            <div className="about-quote relative pt-4">
               <div className="relative bg-white border-4 border-cat-black p-6 md:p-8 rounded-3xl shadow-[8px_8px_0px_0px_#1a1a1a]">
                 <div className="inline-block bg-cat-black text-white px-4 py-1 rounded-lg font-black uppercase text-xs tracking-wider mb-3">
                   {t.aboutSection.promiseBadge}
@@ -286,7 +489,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
           </div>
 
           {/* Desktop Carousel Gallery */}
-          <div className="hidden lg:block w-full">
+          <div className="about-gallery-card hidden lg:block w-full">
             <div className="relative aspect-[4/5] w-full max-w-md mx-auto rounded-3xl border-4 border-cat-black shadow-[12px_12px_0px_0px_#1a1a1a] overflow-hidden bg-cat-yellow transform rotate-2">
               {aboutGallery.map((item, idx) => (
                 <img
@@ -338,7 +541,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
       {/* --- OUR CARE & FACILITIES --- */}
       <section id="features" className="py-20 px-4 bg-cat-pale-blue border-t-4 border-cat-black">
         <div className="max-w-6xl mx-auto">
-          <h3 className="text-3xl md:text-5xl font-black text-center mb-12 uppercase">
+          <h3 className="features-title text-3xl md:text-5xl font-black text-center mb-12 uppercase">
             {t.features.title}
           </h3>
 
@@ -349,7 +552,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
               return (
                 <div
                   key={idx}
-                  className="bg-white p-6 rounded-2xl border-4 border-cat-black shadow-[5px_5px_0px_0px_#1a1a1a] hover:translate-y-[-4px] hover:shadow-[8px_8px_0px_0px_#1a1a1a] transition-all"
+                  className="feature-card bg-white p-6 rounded-2xl border-4 border-cat-black shadow-[5px_5px_0px_0px_#1a1a1a] hover:translate-y-[-4px] hover:shadow-[8px_8px_0px_0px_#1a1a1a] transition-all"
                 >
                   <div className={`w-12 h-12 ${color} rounded-full border-2 border-cat-black flex items-center justify-center mb-4`}>
                     <Icon className="w-6 h-6 text-cat-black" />
@@ -365,17 +568,19 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
 
       {/* --- OUR ROOMS + INTERACTIVE STAY ESTIMATOR --- */}
       <section id="gallery" className="bg-white border-t-4 border-cat-black py-8">
-        <RoomShowcase
-          title={t.rooms.homeTitle}
-          subtitle={t.rooms.homeSubtitle}
-          items={rooms}
-        />
+        <div className="room-showcase">
+          <RoomShowcase
+            title={t.rooms.homeTitle}
+            subtitle={t.rooms.homeSubtitle}
+            items={rooms}
+          />
+        </div>
       </section>
 
       {/* --- HOW IT WORKS --- */}
-      <section className="py-20 px-4 bg-cat-yellow border-t-4 border-cat-black">
+      <section id="how-it-works" className="py-20 px-4 bg-cat-yellow border-t-4 border-cat-black">
         <div className="max-w-7xl mx-auto">
-          <h3 className="text-3xl md:text-5xl font-black text-center mb-12 uppercase">
+          <h3 className="how-title text-3xl md:text-5xl font-black text-center mb-12 uppercase">
             {t.howItWorks.title}
           </h3>
 
@@ -403,7 +608,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Boarding Process */}
             <div
-              className={`bg-white p-7 rounded-3xl border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between ${
+              className={`process-card bg-white p-7 rounded-3xl border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between ${
                 activeProcess === 'boarding' ? 'block' : 'hidden md:flex'
               }`}
             >
@@ -439,7 +644,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
 
             {/* Grooming Process */}
             <div
-              className={`bg-white p-7 rounded-3xl border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between ${
+              className={`process-card bg-white p-7 rounded-3xl border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between ${
                 activeProcess === 'grooming' ? 'block' : 'hidden md:flex'
               }`}
             >
@@ -475,7 +680,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
 
             {/* Adoption Process */}
             <div
-              className={`bg-white p-7 rounded-3xl border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between ${
+              className={`process-card bg-white p-7 rounded-3xl border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between ${
                 activeProcess === 'adoption' ? 'block' : 'hidden md:flex'
               }`}
             >
@@ -513,7 +718,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
       </section>
 
       {/* --- ADOPTION ADVOCACY + LIVE CATS PREVIEW --- */}
-      <section className="relative py-20 px-4 bg-cat-orange border-t-4 border-cat-black overflow-hidden">
+      <section id="adoption-preview" className="relative py-20 px-4 bg-cat-orange border-t-4 border-cat-black overflow-hidden">
         {cats.length > 0 && (
           <div className="absolute inset-0 z-0 overflow-hidden opacity-15 pointer-events-none">
             <div className="flex absolute top-8 left-0 animate-marquee gap-16">
@@ -527,7 +732,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
         )}
 
         <div className="max-w-6xl mx-auto relative z-10 space-y-10">
-          <div className="max-w-3xl mx-auto text-center">
+          <div className="adoption-hero-box max-w-3xl mx-auto text-center">
             <div className="inline-block bg-white text-cat-red px-6 py-2 rounded-full border-2 border-cat-black font-black uppercase tracking-widest mb-6 shadow-[4px_4px_0px_0px_#1a1a1a]">
               {t.adoptionAdvocacy.pill}
             </div>
@@ -546,7 +751,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
                 <div
                   key={cat.id}
                   onClick={() => onNavigate('adopt')}
-                  className="bg-white rounded-2xl border-4 border-cat-black overflow-hidden shadow-[5px_5px_0px_0px_#1a1a1a] hover:-translate-y-1 transition-all cursor-pointer group"
+                  className="adoption-preview-card bg-white rounded-2xl border-4 border-cat-black overflow-hidden shadow-[5px_5px_0px_0px_#1a1a1a] hover:-translate-y-1 transition-all cursor-pointer group"
                 >
                   <div className="relative h-40 md:h-48 overflow-hidden border-b-4 border-cat-black bg-cat-pale-blue">
                     <img
@@ -594,7 +799,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
               return (
                 <div
                   key={faq.id}
-                  className={`rounded-2xl border-4 border-cat-black overflow-hidden transition-all ${
+                  className={`faq-item rounded-2xl border-4 border-cat-black overflow-hidden transition-all ${
                     isOpen ? 'bg-cat-cream shadow-[5px_5px_0px_0px_#1a1a1a]' : 'bg-white'
                   }`}
                 >
@@ -648,7 +853,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Address, Hours & One-Tap Buttons */}
-            <div className="lg:col-span-5 bg-white border-4 border-cat-black rounded-3xl p-6 md:p-8 shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between space-y-6">
+            <div className="location-card lg:col-span-5 bg-white border-4 border-cat-black rounded-3xl p-6 md:p-8 shadow-[8px_8px_0px_0px_#1a1a1a] flex flex-col justify-between space-y-6">
               <div className="space-y-5">
                 <div className="space-y-1.5">
                   <span className="text-xs font-black uppercase tracking-wider text-gray-500 flex items-center gap-1.5">
@@ -710,7 +915,7 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
             </div>
 
             {/* Embedded Map */}
-            <div className="lg:col-span-7 bg-white border-4 border-cat-black rounded-3xl overflow-hidden shadow-[8px_8px_0px_0px_#1a1a1a] min-h-[300px]">
+            <div className="location-card lg:col-span-7 bg-white border-4 border-cat-black rounded-3xl overflow-hidden shadow-[8px_8px_0px_0px_#1a1a1a] min-h-[300px]">
               <iframe
                 title="Cats & Cozy Penang Map"
                 src={GOOGLE_MAPS_EMBED}

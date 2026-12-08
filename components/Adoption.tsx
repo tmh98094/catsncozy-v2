@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -93,6 +94,31 @@ const TERMS = [
 const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
   const { t } = useLanguage();
   const [searchParams] = useSearchParams();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.adopt-header', {
+        y: -24,
+        opacity: 0,
+        duration: 0.6,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.cat-card', {
+        y: 32,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.08,
+        delay: 0.1,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const [genderFilter, setGenderFilter] = useState<'All' | 'Female' | 'Male'>('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -227,11 +253,11 @@ const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
   const galleryImages = selectedCatForGallery?.images || [];
 
   return (
-    <div className="min-h-screen bg-cat-yellow w-full overflow-x-clip">
+    <div ref={containerRef} className="min-h-screen bg-cat-yellow w-full overflow-x-clip">
       <Navbar currentView="adopt" onNavigate={onNavigate} />
 
       {/* Header */}
-      <div className="pt-28 md:pt-32 pb-6 px-4 text-center">
+      <div className="adopt-header pt-28 md:pt-32 pb-6 px-4 text-center">
         <div className="inline-block bg-white text-cat-red px-5 py-1.5 rounded-full border-2 border-cat-black font-black uppercase text-xs tracking-widest mb-4 shadow-[4px_4px_0px_0px_#1a1a1a]">
           {t.adoptionPage.badge}
         </div>
@@ -317,7 +343,7 @@ const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
             return (
               <div
                 key={cat.id}
-                className="group bg-white border-4 border-cat-black rounded-3xl overflow-hidden shadow-[6px_6px_0px_0px_#1a1a1a] hover:shadow-[12px_12px_0px_0px_#1a1a1a] transition-all duration-300 hover:-translate-y-2 flex flex-col"
+                className="cat-card group bg-white border-4 border-cat-black rounded-3xl overflow-hidden shadow-[6px_6px_0px_0px_#1a1a1a] hover:shadow-[12px_12px_0px_0px_#1a1a1a] transition-all duration-300 hover:-translate-y-2 flex flex-col"
               >
                 {/* Big Clickable Photo */}
                 <div

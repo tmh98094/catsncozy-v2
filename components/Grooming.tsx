@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { Check, Droplets, Info, Scissors, Sparkles, Wind } from 'lucide-react';
 import { ViewState } from '../types';
 import Navbar from './Navbar';
@@ -22,6 +23,7 @@ const RITUAL_STYLE = [
 
 const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
   const { t } = useLanguage();
+  const containerRef = useRef<HTMLDivElement>(null);
   const [selectedTierId, setSelectedTierId] = useState('short-adult');
   const [selectedAddOns, setSelectedAddOns] = useState<string[]>([]);
   const [needsDematting, setNeedsDematting] = useState(false);
@@ -29,6 +31,30 @@ const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState({ name: '', catName: '', date: '' });
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.groom-hero-img', {
+        scale: 1.15,
+        opacity: 0,
+        duration: 1.0,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.groom-animate', {
+        y: 36,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.1,
+        delay: 0.15,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const selectedTier = useMemo(
     () => t.groomingPage.tiers.find((tier) => tier.id === selectedTierId) || t.groomingPage.tiers[2],
@@ -79,7 +105,7 @@ const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
   };
 
   return (
-    <div className="min-h-screen bg-white w-full">
+    <div ref={containerRef} className="min-h-screen bg-white w-full">
       <Navbar currentView="grooming" onNavigate={onNavigate} />
 
       {/* Hero Section */}
@@ -87,10 +113,10 @@ const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
         <img
           src={withBase('/images/sushigrooming.png')}
           alt="Premium Full Grooming"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="groom-hero-img absolute inset-0 w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-cat-yellow/30 flex items-center justify-center">
-          <div className="bg-white/95 backdrop-blur-md p-6 md:p-8 border-4 border-cat-black rounded-3xl shadow-[8px_8px_0px_0px_#f58b05] mx-4 text-center">
+          <div className="groom-animate bg-white/95 backdrop-blur-md p-6 md:p-8 border-4 border-cat-black rounded-3xl shadow-[8px_8px_0px_0px_#f58b05] mx-4 text-center">
             <h1 className="text-3xl md:text-5xl font-black text-cat-black uppercase leading-none">
               {t.groomingPage.heroTitle}
             </h1>
@@ -100,7 +126,7 @@ const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
 
       <div className="max-w-6xl mx-auto px-4 py-14">
         {/* Philosophy */}
-        <div className="text-center mb-14">
+        <div className="groom-animate text-center mb-14">
           <div className="inline-block bg-cat-blue border-4 border-cat-black px-6 py-3 rounded-full shadow-[6px_6px_0px_0px_#1a1a1a] mb-6">
             <h2 className="text-xl md:text-2xl font-black uppercase text-cat-black">
               {t.groomingPage.philosophyBadge}
@@ -127,7 +153,7 @@ const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
         </div>
 
         {/* Interactive Playful Menu Card */}
-        <section className="bg-white rounded-3xl border-4 border-cat-black p-6 md:p-10 shadow-[8px_8px_0px_0px_#1a1a1a] mb-12 space-y-8">
+        <section className="groom-animate bg-white rounded-3xl border-4 border-cat-black p-6 md:p-10 shadow-[8px_8px_0px_0px_#1a1a1a] mb-12 space-y-8">
           <div className="grid md:grid-cols-2 gap-8">
             <div className="space-y-3">
               <h3 className="font-black text-gray-500 uppercase tracking-wider text-sm border-b-2 border-gray-100 pb-2">
@@ -250,7 +276,7 @@ const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
         </section>
 
         {/* Rituals (Informational Only) */}
-        <section className="mb-14">
+        <section className="groom-animate mb-14">
           <h2 className="text-3xl font-black uppercase mb-6 text-center">{t.groomingPage.ritualsTitle}</h2>
           <div className="grid md:grid-cols-2 gap-6">
             {t.groomingPage.rituals.map((ritual, idx) => {
@@ -275,7 +301,7 @@ const Grooming: React.FC<GroomingProps> = ({ onNavigate }) => {
         </section>
 
         {/* Policies */}
-        <section className="bg-gray-50 border-4 border-cat-black rounded-3xl p-8 shadow-[6px_6px_0px_0px_#1a1a1a]">
+        <section className="groom-animate bg-gray-50 border-4 border-cat-black rounded-3xl p-8 shadow-[6px_6px_0px_0px_#1a1a1a]">
           <h2 className="text-2xl font-black uppercase mb-6 flex items-center gap-2">
             <Info className="w-6 h-6" /> {t.groomingPage.policiesTitle}
           </h2>

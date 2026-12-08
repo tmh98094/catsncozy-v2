@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import { Heart, MapPin, Quote } from 'lucide-react';
 import { GalleryItem, ViewState } from '../types';
 import Navbar from './Navbar';
@@ -14,22 +15,39 @@ interface AboutProps {
 
 const About: React.FC<AboutProps> = ({ onNavigate, gallery }) => {
   const { t } = useLanguage();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.about-animate', {
+        y: 36,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.14,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div ref={containerRef} className="min-h-screen bg-white">
       <Navbar currentView="about" onNavigate={onNavigate} />
 
       <div className="pt-32 pb-12 px-4 text-center max-w-4xl mx-auto">
-        <h1 className="text-4xl md:text-7xl font-black uppercase mb-6 text-cat-black">
+        <h1 className="about-animate text-4xl md:text-7xl font-black uppercase mb-6 text-cat-black">
           {t.aboutPage.titleTop} <span className="text-cat-sky">{t.aboutPage.titleAccent}</span>{' '}
           {t.aboutPage.titleEnd}
         </h1>
-        <p className="text-xl md:text-2xl text-gray-600 font-medium max-w-2xl mx-auto italic">
+        <p className="about-animate text-xl md:text-2xl text-gray-600 font-medium max-w-2xl mx-auto italic">
           {t.aboutPage.tagline}
         </p>
       </div>
 
-      <div className="max-w-3xl mx-auto px-4 mb-20">
+      <div className="about-animate max-w-3xl mx-auto px-4 mb-20">
         <div className="bg-cat-cream rounded-3xl p-8 md:p-10 border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a]">
           <h3 className="text-3xl md:text-4xl font-black uppercase text-center mb-10">
             {t.aboutPage.founderHeading}
@@ -54,7 +72,7 @@ const About: React.FC<AboutProps> = ({ onNavigate, gallery }) => {
       </div>
 
       <div className="max-w-5xl mx-auto px-4 space-y-16">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
+        <div className="about-animate grid md:grid-cols-2 gap-12 items-center">
           <div className="order-2 md:order-1 space-y-5 text-lg text-gray-700 leading-relaxed font-medium">
             <h3 className="text-3xl font-black uppercase text-cat-black">{t.aboutPage.beginningTitle}</h3>
             <p>
@@ -71,7 +89,7 @@ const About: React.FC<AboutProps> = ({ onNavigate, gallery }) => {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-12 items-center">
+        <div className="about-animate grid md:grid-cols-2 gap-12 items-center">
           <div className="order-1">
             <div className="rounded-3xl overflow-hidden border-4 border-cat-black shadow-[8px_8px_0px_0px_#1a1a1a] -rotate-2 bg-gray-100">
               {gallery[1] && <img src={withBase(gallery[1].image)} className="w-full h-auto object-contain" alt="Realization" />}
@@ -92,7 +110,7 @@ const About: React.FC<AboutProps> = ({ onNavigate, gallery }) => {
           <Heart size={40} className="text-cat-red fill-current animate-bounce" />
         </div>
 
-        <div className="bg-cat-black text-white p-10 md:p-12 rounded-3xl text-center shadow-[10px_10px_0px_0px_#F6D110] border-4 border-cat-black">
+        <div className="about-animate bg-cat-black text-white p-10 md:p-12 rounded-3xl text-center shadow-[10px_10px_0px_0px_#F6D110] border-4 border-cat-black">
           <h2 className="text-3xl md:text-5xl font-black uppercase mb-6">{t.aboutPage.promiseTitle}</h2>
           <p className="text-xl md:text-2xl font-medium max-w-3xl mx-auto leading-relaxed italic">
             "This is more than just a cat hotel. It is a space shaped by love and rescue experience, created by cat parents, and designed entirely for cats."

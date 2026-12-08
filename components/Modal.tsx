@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import ReactDOM from 'react-dom';
+import gsap from 'gsap';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -10,8 +11,32 @@ interface ModalProps {
 }
 
 export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }) => {
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!isOpen) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion && overlayRef.current && contentRef.current) {
+      gsap.set(overlayRef.current, { autoAlpha: 0 });
+      gsap.set(contentRef.current, { scale: 0.85, autoAlpha: 0, y: 40 });
+
+      const tl = gsap.timeline();
+      tl.to(overlayRef.current, { autoAlpha: 1, duration: 0.25 }).to(
+        contentRef.current,
+        {
+          scale: 1,
+          autoAlpha: 1,
+          y: 0,
+          duration: 0.35,
+          ease: 'back.out(1.6)',
+          clearProps: 'transform',
+        },
+        '-=0.1'
+      );
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -29,10 +54,14 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children }
       aria-label={title}
     >
       <div
+        ref={overlayRef}
         className="fixed inset-0 z-backdrop bg-black/60 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative z-modal bg-white border-4 border-cat-black rounded-3xl w-full max-w-lg overflow-hidden shadow-[10px_10px_0px_0px_#1a1a1a]">
+      <div
+        ref={contentRef}
+        className="relative z-modal bg-white border-4 border-cat-black rounded-3xl w-full max-w-lg overflow-hidden shadow-[10px_10px_0px_0px_#1a1a1a]"
+      >
         <div className="bg-cat-yellow border-b-4 border-cat-black px-5 py-4 flex justify-between items-center gap-4">
           <h3 className="text-xl md:text-2xl font-black uppercase text-cat-black">{title}</h3>
           <button

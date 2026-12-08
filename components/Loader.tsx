@@ -1,23 +1,32 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { withBase } from '../utils/assetUrl';
 
 interface LoaderProps {
   onComplete: () => void;
   imageUrl?: string;
-  imageUrls?: string[]; // Support multiple images
+  imageUrls?: string[];
   dataLoaded?: boolean;
 }
 
-const Loader: React.FC<LoaderProps> = ({ onComplete, imageUrl, imageUrls = [], dataLoaded = true }) => {
+const Loader: React.FC<LoaderProps> = ({
+  onComplete,
+  imageUrl,
+  imageUrls = [],
+  dataLoaded = true,
+}) => {
   const [progress, setProgress] = useState(0);
   const [imagesLoaded, setImagesLoaded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLHeadingElement>(null);
+  const onCompleteRef = useRef(onComplete);
+  const hasCompletedRef = useRef(false);
+
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    // Combine single imageUrl with imageUrls array
-    const allImages = imageUrl ? [imageUrl, ...imageUrls] : imageUrls;
+    const rawImages = imageUrl ? [imageUrl, ...imageUrls] : imageUrls;
+    const allImages = rawImages.map((url) => withBase(url)).filter(Boolean);
 
     if (allImages.length === 0) {
       setImagesLoaded(true);
@@ -34,83 +43,87 @@ const Loader: React.FC<LoaderProps> = ({ onComplete, imageUrl, imageUrls = [], d
       }
     };
 
-    // Preload all images
     allImages.forEach((url) => {
       const img = new Image();
       img.src = url;
       img.onload = checkAllLoaded;
-      img.onerror = checkAllLoaded; // Still count failed images
+      img.onerror = checkAllLoaded;
     });
 
-    // Fallback timeout - max 5 seconds for all images
     const timer = setTimeout(() => {
       setImagesLoaded(true);
-    }, 5000);
+    }, 4500);
 
     return () => clearTimeout(timer);
   }, [imageUrl, imageUrls]);
 
+  const isReady = imagesLoaded && dataLoaded;
+
   useEffect(() => {
     const interval = setInterval(() => {
-      setProgress(prev => {
-        // If images not loaded yet, cap at 95% to avoid jumping
-        if (!imagesLoaded && prev >= 95) {
+      setProgress((prev) => {
+        if (!isReady && prev >= 95) {
           return 95;
         }
-
-        // If images loaded, allow going to 100%
         if (prev >= 100) {
           clearInterval(interval);
           return 100;
         }
-
-        // Calculate next progress
-        const increment = Math.floor(Math.random() * 5) + 2;
+        const increment = Math.floor(Math.random() * 5) + 3;
         const next = prev + increment;
-
-        // If images not loaded, don't exceed 95%
-        if (!imagesLoaded) {
+        if (!isReady) {
           return Math.min(next, 95);
         }
-
         return Math.min(next, 100);
       });
-    }, 50);
+    }, 40);
 
     return () => clearInterval(interval);
-  }, [imagesLoaded]);
+  }, [isReady]);
+
+  // Safety guarantee so the loader can never stall even if animations are interrupted
+  useEffect(() => {
+    const safetyTimer = setTimeout(() => {
+      setImagesLoaded(true);
+    }, 4500);
+    return () => clearTimeout(safetyTimer);
+  }, []);
 
   useEffect(() => {
-    if (progress >= 100) {
-      const tl = gsap.timeline({
-        onComplete: onComplete
-      });
+    if (progress < 100 || hasCompletedRef.current) return;
+    hasCompletedRef.current = true;
 
-      tl.to(textRef.current, {
-        scale: 1.5,
-        opacity: 0,
-        duration: 0.5,
-        ease: "back.in(1.7)"
-      })
-        .to(containerRef.current, {
-          yPercent: -100,
-          duration: 0.8,
-          ease: "power4.inOut"
-        });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onCompleteRef.current();
+      return;
     }
-  }, [progress, onComplete]);
+
+    const tl = gsap.timeline({
+      onComplete: () => onCompleteRef.current(),
+    });
+
+    tl.to(textRef.current, {
+      scale: 1.5,
+      opacity: 0,
+      duration: 0.45,
+      ease: 'back.in(1.7)',
+    }).to(containerRef.current, {
+      yPercent: -100,
+      duration: 0.75,
+      ease: 'power4.inOut',
+    });
+  }, [progress]);
 
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#c4e9f2] text-cat-black"
+      className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#c4e9f2] text-cat-black"
     >
-      <div className="relative">
-        <h1 ref={textRef} className="text-6xl md:text-9xl font-black tracking-tighter">
+      <div className="relative px-4 text-center">
+        <div className="absolute -top-20 left-1/2 -translate-x-1/2 w-12 h-12 bg-cat-yellow rounded-full animate-bounce border-4 border-cat-black shadow-[4px_4px_0px_0px_#1a1a1a]" />
+        <h1 ref={textRef} className="text-5xl sm:text-6xl md:text-9xl font-black tracking-tighter">
           LOADING {Math.min(progress, 100)}%
         </h1>
-        {/* Bouncing ball decorative element */}
-        <div className="absolute -top-20 left-1/2 transform -translate-x-1/2 w-12 h-12 bg-cat-yellow rounded-full animate-bounce border-4 border-cat-black"></div>
       </div>
     </div>
   );

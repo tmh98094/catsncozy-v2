@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
 import { Clock, Info } from 'lucide-react';
 import { RoomType, ViewState } from '../types';
 import Navbar from './Navbar';
@@ -16,9 +17,34 @@ interface BoardingProps {
 
 const Boarding: React.FC<BoardingProps> = ({ onNavigate, rooms }) => {
   const { t } = useLanguage();
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.board-hero-img', {
+        scale: 1.15,
+        opacity: 0,
+        duration: 1.0,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+      gsap.from('.board-animate', {
+        y: 36,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.1,
+        delay: 0.15,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-cat-pale-blue w-full">
+    <div ref={containerRef} className="min-h-screen bg-cat-pale-blue w-full">
       <Navbar currentView="board" onNavigate={onNavigate} />
 
       {/* Hero Section */}
@@ -26,10 +52,10 @@ const Boarding: React.FC<BoardingProps> = ({ onNavigate, rooms }) => {
         <img
           src={withBase('/images/torresboarding.webp')}
           alt="Luxury Cat Hotel"
-          className="w-full h-full object-cover object-center"
+          className="board-hero-img w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-cat-blue/30 flex items-center justify-center">
-          <div className="bg-white/95 backdrop-blur-md p-6 md:p-8 border-4 border-cat-black rounded-3xl shadow-[8px_8px_0px_0px_#f58b05]">
+          <div className="board-animate bg-white/95 backdrop-blur-md p-6 md:p-8 border-4 border-cat-black rounded-3xl shadow-[8px_8px_0px_0px_#f58b05]">
             <h1 className="text-3xl md:text-5xl font-black text-center text-cat-black uppercase leading-none">
               {t.boardingPage.heroTitle}
             </h1>
@@ -38,7 +64,7 @@ const Boarding: React.FC<BoardingProps> = ({ onNavigate, rooms }) => {
       </div>
 
       {/* Cheerful Check-in/out Sticker Strip */}
-      <div className="max-w-6xl mx-auto px-4 pt-8">
+      <div className="board-animate max-w-6xl mx-auto px-4 pt-8">
         <div className="bg-cat-yellow border-4 border-cat-black rounded-2xl p-4 md:p-5 shadow-[6px_6px_0px_0px_#1a1a1a] flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-6 text-sm md:text-base font-bold text-cat-black">
             <span className="flex items-center gap-2">
@@ -57,7 +83,7 @@ const Boarding: React.FC<BoardingProps> = ({ onNavigate, rooms }) => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="mb-12">
+        <div className="board-animate mb-12">
           <RoomShowcase
             title={t.rooms.boardingTitle}
             subtitle={t.rooms.boardingSubtitle}
@@ -66,7 +92,7 @@ const Boarding: React.FC<BoardingProps> = ({ onNavigate, rooms }) => {
         </div>
 
         {/* Policies Section */}
-        <div className="bg-white border-4 border-cat-black rounded-3xl p-6 md:p-10 shadow-[8px_8px_0px_0px_#1a1a1a]">
+        <div className="board-animate bg-white border-4 border-cat-black rounded-3xl p-6 md:p-10 shadow-[8px_8px_0px_0px_#1a1a1a]">
           <div className="flex items-center gap-4 mb-8">
             <div className="bg-cat-blue p-3 rounded-full border-2 border-cat-black">
               <Info size={28} />

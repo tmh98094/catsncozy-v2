@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import {
   AlertCircle,
   ChevronDown,
@@ -34,13 +35,30 @@ const TERMS = [
 const Community: React.FC<CommunityProps> = ({ onNavigate }) => {
   const { t } = useLanguage();
   const [isTermsOpen, setIsTermsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = gsap.context(() => {
+      gsap.from('.community-animate', {
+        y: 32,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.12,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-cat-cream">
+    <div ref={containerRef} className="min-h-screen bg-cat-cream">
       <Navbar currentView="community" onNavigate={onNavigate} />
 
       <div className="max-w-7xl mx-auto px-4 pt-32 md:pt-36">
-        <div className="text-center mb-14">
+        <div className="community-animate text-center mb-14">
           <div className="inline-block mb-4">
             <div className="bg-cat-blue text-cat-black font-black uppercase text-sm tracking-widest px-4 py-2 rounded-full border-2 border-cat-black shadow-[4px_4px_0px_0px_#000]">
               {t.communityPage.badge}
@@ -55,7 +73,7 @@ const Community: React.FC<CommunityProps> = ({ onNavigate }) => {
         </div>
 
         {/* Intro Card */}
-        <div className="bg-white rounded-3xl p-8 md:p-10 mb-14 border-4 border-cat-black shadow-[10px_10px_0px_0px_#000]">
+        <div className="community-animate bg-white rounded-3xl p-8 md:p-10 mb-14 border-4 border-cat-black shadow-[10px_10px_0px_0px_#000]">
           <h2 className="text-2xl md:text-3xl font-black uppercase mb-4">
             {t.communityPage.commitmentTitle}
           </h2>
@@ -69,7 +87,7 @@ const Community: React.FC<CommunityProps> = ({ onNavigate }) => {
         </div>
 
         {/* 3 Pillars */}
-        <div className="grid md:grid-cols-3 gap-8 mb-16">
+        <div className="community-animate grid md:grid-cols-3 gap-8 mb-16">
           <div className="bg-white rounded-3xl overflow-hidden border-4 border-cat-black shadow-[8px_8px_0px_0px_#000] flex flex-col">
             <div className="bg-cat-tangerine p-6 border-b-4 border-cat-black flex items-center gap-4">
               <div className="bg-white p-3 rounded-xl border-2 border-cat-black shadow-[4px_4px_0px_0px_rgba(0,0,0,0.2)]">
@@ -150,7 +168,7 @@ const Community: React.FC<CommunityProps> = ({ onNavigate }) => {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-[#c4e9f2] text-cat-black rounded-3xl p-8 md:p-14 mb-16 text-center border-4 border-cat-black shadow-[10px_10px_0px_0px_#7fbbdd]">
+        <div className="community-animate bg-[#c4e9f2] text-cat-black rounded-3xl p-8 md:p-14 mb-16 text-center border-4 border-cat-black shadow-[10px_10px_0px_0px_#7fbbdd]">
           <MessageCircle className="w-14 h-14 mx-auto mb-6 text-cat-tangerine animate-bounce" />
           <h2 className="text-3xl md:text-5xl font-black uppercase mb-6 leading-tight">
             {t.communityPage.ctaTitle}
