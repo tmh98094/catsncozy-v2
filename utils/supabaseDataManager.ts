@@ -49,7 +49,7 @@ function mapCatToDb(cat: Cat) {
     id: cat.id,
     name: cat.name,
     dateofbirth: cat.dateOfBirth || '',
-    breed: cat.breed,
+    breed: cat.breed || '',
     gender: cat.gender,
     image: cat.image || images[0] || '',
     images,

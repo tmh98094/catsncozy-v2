@@ -179,7 +179,7 @@ const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
       const matchesGender = genderFilter === 'All' || cat.gender === genderFilter;
       const q = searchQuery.trim().toLowerCase();
       if (!q) return matchesGender;
-      const hay = [cat.name, cat.breed, ...(cat.personality || [])].join(' ').toLowerCase();
+      const hay = [cat.name, cat.gender, ...(cat.personality || [])].join(' ').toLowerCase();
       return matchesGender && hay.includes(q);
     });
   }, [cats, genderFilter, searchQuery]);
@@ -205,7 +205,7 @@ const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
 
   const handleShareWhatsApp = (cat: Cat) => {
     const url = getShareUrl(cat);
-    const text = `Meet ${cat.name} (${cat.breed}, ${calculateAge(cat.dateOfBirth, cat.age)}) looking for a forever home at Cats & Cozy Penang! 🐾\n${url}`;
+    const text = `Meet ${cat.name} (${cat.gender}, ${calculateAge(cat.dateOfBirth, cat.age)}) looking for a forever home at Cats & Cozy Penang! 🐾\n${url}`;
     window.open(
       `https://wa.me/?text=${encodeURIComponent(text)}`,
       '_blank',
@@ -239,7 +239,7 @@ const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
       `*Message:*\n${formData.message}\n\n` +
       `---------------------------\n` +
       `*Cat Info:*\n` +
-      `Breed: ${selectedCat?.breed}\n` +
+      `Gender: ${selectedCat?.gender}\n` +
       `Age: ${selectedCat ? calculateAge(selectedCat.dateOfBirth, selectedCat.age) : ''}\n`;
 
     window.open(
@@ -382,8 +382,7 @@ const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
                 <div className="p-6 flex-grow flex flex-col justify-between">
                   <div>
                     <div className="mb-4">
-                      <h3 className="text-3xl font-black mb-1">{cat.name}</h3>
-                      <p className="text-gray-500 font-bold uppercase text-sm">{cat.breed}</p>
+                      <h3 className="text-3xl font-black">{cat.name}</h3>
                     </div>
                     <div className="flex flex-wrap gap-2 mb-6">
                       {(cat.personality || []).map((trait, idx) => (
@@ -708,7 +707,7 @@ const Adoption: React.FC<AdoptionProps> = ({ onNavigate, cats }) => {
                 <div>
                   <h4 className="font-black text-xl text-cat-black">{selectedCatForGallery.name}</h4>
                   <p className="text-xs font-bold text-gray-600 uppercase">
-                    {selectedCatForGallery.breed} · {selectedCatForGallery.gender} ·{' '}
+                    {selectedCatForGallery.gender} ·{' '}
                     {calculateAge(selectedCatForGallery.dateOfBirth, selectedCatForGallery.age)}
                   </p>
                 </div>

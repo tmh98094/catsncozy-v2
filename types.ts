@@ -3,7 +3,7 @@ export interface Cat {
   name: string;
   dateOfBirth: string; // ISO date string
   age?: string;
-  breed: string;
+  breed?: string;
   image: string;
   images?: string[];
   gender: 'Male' | 'Female';

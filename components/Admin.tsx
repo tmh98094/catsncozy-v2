@@ -26,7 +26,7 @@ import { isGitHubConfigured } from '../utils/dataManager';
 import { isSupabaseConfigured } from '../utils/supabaseDataManager';
 import { supabase } from '../utils/supabase';
 import { withBase } from '../utils/assetUrl';
-import { calculateAge } from '../utils/ageCalculator';
+import { calculateAge, estimateDobFromAge, formatAgeParts, getAgeParts } from '../utils/ageCalculator';
 import ImageCropper from './ImageCropper';
 
 export interface AdminSaveStatus {
@@ -54,14 +54,6 @@ const ASPECT_RATIOS = {
   testimonial: 1,
   aboutGallery: 4 / 5,
 };
-
-const BREED_OPTIONS = [
-  'Domestic Long Hair',
-  'Domestic Short Hair',
-  'British Short Hair',
-  'British Long Hair',
-  'Other',
-];
 
 interface CropperState {
   isOpen: boolean;
@@ -109,9 +101,9 @@ const Admin: React.FC<AdminProps> = ({
     personality: [],
   });
   const [catPersonalityInput, setCatPersonalityInput] = useState('');
+  const [catAgeYears, setCatAgeYears] = useState<number>(0);
+  const [catAgeMonths, setCatAgeMonths] = useState<number>(6);
   const [uploadingCatImage, setUploadingCatImage] = useState(false);
-  const [breedSelection, setBreedSelection] = useState<string>('Domestic Short Hair');
-  const [customBreed, setCustomBreed] = useState<string>('');
 
   // Room Form State
   const [isRoomModalOpen, setIsRoomModalOpen] = useState(false);
@@ -384,13 +376,9 @@ const Admin: React.FC<AdminProps> = ({
       setEditingCat(cat);
       setCatForm(cat);
       setCatPersonalityInput((cat.personality || []).join(', '));
-      if (BREED_OPTIONS.includes(cat.breed)) {
-        setBreedSelection(cat.breed);
-        setCustomBreed('');
-      } else {
-        setBreedSelection('Other');
-        setCustomBreed(cat.breed);
-      }
+      const parts = getAgeParts(cat.dateOfBirth);
+      setCatAgeYears(parts ? parts.years : 0);
+      setCatAgeMonths(parts ? parts.months : 6);
     } else {
       setEditingCat(null);
       setCatForm({
@@ -403,8 +391,8 @@ const Admin: React.FC<AdminProps> = ({
         personality: [],
       });
       setCatPersonalityInput('');
-      setBreedSelection('Domestic Short Hair');
-      setCustomBreed('');
+      setCatAgeYears(0);
+      setCatAgeMonths(6);
     }
     setIsCatModalOpen(true);
   };
@@ -415,7 +403,6 @@ const Admin: React.FC<AdminProps> = ({
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
-    const finalBreed = breedSelection === 'Other' ? customBreed : breedSelection;
 
     const cleanImages = (catForm.images || []).filter(Boolean);
     const mainImage = (catForm.image || '').trim() || cleanImages[0] || '';
@@ -431,8 +418,8 @@ const Admin: React.FC<AdminProps> = ({
     const newCatData: Cat = {
       id: editingCat ? editingCat.id : Date.now(),
       name: (catForm.name || '').trim(),
-      dateOfBirth: catForm.dateOfBirth || '',
-      breed: finalBreed || 'Domestic Short Hair',
+      dateOfBirth: estimateDobFromAge(catAgeYears, catAgeMonths),
+      breed: '',
       gender: catForm.gender === 'Female' ? 'Female' : 'Male',
       image: mainImage,
       images: syncedImages,
@@ -903,7 +890,7 @@ const Admin: React.FC<AdminProps> = ({
                     </div>
                     <h3 className="text-xl font-black">{cat.name}</h3>
                     <p className="text-gray-500 text-sm">
-                      {cat.breed} • {calculateAge(cat.dateOfBirth, cat.age)}
+                      {cat.gender} • {calculateAge(cat.dateOfBirth, cat.age)}
                     </p>
                     <div className="flex flex-wrap gap-1 mt-2">
                       {(cat.personality || []).map((p, i) => (
@@ -1092,44 +1079,6 @@ const Admin: React.FC<AdminProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-bold uppercase mb-1">Date of Birth</label>
-              <input
-                required
-                type="date"
-                value={catForm.dateOfBirth || ''}
-                onChange={(e) => setCatForm({ ...catForm, dateOfBirth: e.target.value })}
-                className="w-full p-3 border-2 border-gray-200 rounded-xl"
-              />
-              {catForm.dateOfBirth && (
-                <p className="text-xs text-gray-500 mt-1">Age: {calculateAge(catForm.dateOfBirth)}</p>
-              )}
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-bold uppercase mb-1">Breed</label>
-              <select
-                value={breedSelection}
-                onChange={(e) => setBreedSelection(e.target.value)}
-                className="w-full p-3 border-2 border-gray-200 rounded-xl bg-white mb-2"
-              >
-                {BREED_OPTIONS.map((breed) => (
-                  <option key={breed} value={breed}>
-                    {breed}
-                  </option>
-                ))}
-              </select>
-              {breedSelection === 'Other' && (
-                <input
-                  required
-                  value={customBreed}
-                  onChange={(e) => setCustomBreed(e.target.value)}
-                  className="w-full p-3 border-2 border-gray-200 rounded-xl"
-                  placeholder="Enter breed name..."
-                />
-              )}
-            </div>
-            <div>
               <label className="block text-sm font-bold uppercase mb-1">Gender</label>
               <select
                 value={catForm.gender || 'Male'}
@@ -1140,6 +1089,43 @@ const Admin: React.FC<AdminProps> = ({
                 <option value="Female">Female</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-bold uppercase mb-1">Estimated Age</label>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-500 mb-1">Years</label>
+                <select
+                  value={catAgeYears}
+                  onChange={(e) => setCatAgeYears(Number(e.target.value))}
+                  className="w-full p-3 border-2 border-gray-200 rounded-xl bg-white font-bold"
+                >
+                  {Array.from({ length: 21 }, (_, y) => (
+                    <option key={y} value={y}>
+                      {y} {y === 1 ? 'Year' : 'Years'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-gray-500 mb-1">Months</label>
+                <select
+                  value={catAgeMonths}
+                  onChange={(e) => setCatAgeMonths(Number(e.target.value))}
+                  className="w-full p-3 border-2 border-gray-200 rounded-xl bg-white font-bold"
+                >
+                  {Array.from({ length: 12 }, (_, m) => (
+                    <option key={m} value={m}>
+                      {m} {m === 1 ? 'Month' : 'Months'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mt-1.5 font-medium">
+              Displays as: <span className="font-bold text-cat-black">{formatAgeParts(catAgeYears, catAgeMonths)}</span>
+            </p>
           </div>
           <div>
             <label className="block text-sm font-bold uppercase mb-1">Main Image</label>

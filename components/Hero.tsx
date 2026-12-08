@@ -720,7 +720,10 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
                   </div>
                   <div className="p-3.5">
                     <h4 className="font-black text-lg text-cat-black">{cat.name}</h4>
-                    <p className="text-xs font-bold text-gray-500 uppercase">{cat.breed} · {cat.gender}</p>
+                    <p className="text-xs font-bold text-gray-500 uppercase">
+                      {cat.gender}
+                      {cat.personality?.length ? ` · ${cat.personality.slice(0, 2).join(', ')}` : ''}
+                    </p>
                   </div>
                 </div>
               ))}
