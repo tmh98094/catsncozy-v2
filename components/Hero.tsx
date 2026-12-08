@@ -68,51 +68,6 @@ const Hero: React.FC<HeroProps> = ({ onNavigate, cats, aboutGallery, rooms }) =>
     if (prefersReducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // Hero Entry Animations
-      gsap.from('.hero-logo', {
-        opacity: 0,
-        y: 28,
-        scale: 0.96,
-        duration: 0.7,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-      });
-      gsap.from('.hero-subtitle', {
-        opacity: 0,
-        y: 20,
-        duration: 0.55,
-        delay: 0.15,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-      gsap.from('.hero-btn', {
-        opacity: 0,
-        y: 26,
-        scale: 0.95,
-        duration: 0.5,
-        stagger: 0.1,
-        delay: 0.25,
-        ease: 'back.out(1.6)',
-        clearProps: 'transform,opacity',
-      });
-      gsap.from('.hero-sticker-bar', {
-        opacity: 0,
-        y: 24,
-        duration: 0.55,
-        delay: 0.4,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-      });
-      gsap.from('.hero-paw', {
-        opacity: 0,
-        scale: 0.6,
-        duration: 0.5,
-        stagger: 0.08,
-        delay: 0.35,
-        ease: 'back.out(1.7)',
-        clearProps: 'transform,opacity',
-      });
-
       // Scroll-Triggered Section Reveals (once: true + clearProps keeps hover/rotate intact)
       gsap.from('.about-badge', {
         scrollTrigger: { trigger: '#about', start: 'top 86%', once: true },
